@@ -1,0 +1,5 @@
+{
+  "name": "fixture-annotation",
+  "private": true,
+  "devDependencies": { "babel-plugin-react-compiler": "^1.0.0" }
+}

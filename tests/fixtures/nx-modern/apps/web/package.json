@@ -1,0 +1,8 @@
+{
+  "name": "@nx-fixture/web",
+  "private": true,
+  "dependencies": {
+    "babel-plugin-react-compiler": "^1.0.0",
+    "react": "^19.0.0"
+  }
+}

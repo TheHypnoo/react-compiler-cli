@@ -1,0 +1,7 @@
+{
+  "name": "fixture-vite-enabled",
+  "private": true,
+  "devDependencies": {
+    "babel-plugin-react-compiler": "^1.0.0"
+  }
+}

@@ -1,0 +1,52 @@
+version: 2
+updates:
+  # Rust crate dependencies — grouped into a single weekly PR.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - rust
+    groups:
+      oxc:
+        patterns:
+          - "oxc_*"
+      rust-minor:
+        update-types:
+          - minor
+          - patch
+
+  # npm wrapper package (MCP SDK + devDeps if any).
+  - package-ecosystem: npm
+    directory: /packages/npm
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - javascript
+
+  # GitHub Actions versions (actions/checkout, setup-node, dtolnay/rust-toolchain…).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - github-actions
+    groups:
+      actions:
+        patterns:
+          - "*"

@@ -1,0 +1,132 @@
+name: Release
+
+# Trigger: push a tag like v0.1.0. Requires the NPM_TOKEN secret (automation
+# token from npmjs.com with publish rights) and package versions synced:
+#   Cargo.toml, packages/npm/package.json, and every `optionalDependencies`
+#   entry inside it must all match the tag (minus the leading "v").
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (without leading v)'
+        required: true
+
+jobs:
+  resolve-version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: v
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify versions are in sync
+        shell: bash
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -e
+          cargo_v=$(grep -m1 '^version' Cargo.toml | cut -d '"' -f2)
+          main_v=$(node -p "require('./packages/npm/package.json').version")
+          echo "tag:   $VERSION"
+          echo "cargo: $cargo_v"
+          echo "main:  $main_v"
+          [ "$cargo_v" = "$VERSION" ] || { echo "Cargo.toml version mismatch"; exit 1; }
+          [ "$main_v"  = "$VERSION" ] || { echo "packages/npm/package.json version mismatch"; exit 1; }
+
+  build-binaries:
+    name: Build & publish ${{ matrix.pkg_suffix }}
+    needs: resolve-version
+    permissions:
+      id-token: write  # for npm provenance
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-14,         target: aarch64-apple-darwin,        platform: darwin, arch: arm64, pkg_suffix: darwin-arm64 }
+          - { runner: macos-13,         target: x86_64-apple-darwin,         platform: darwin, arch: x64,   pkg_suffix: darwin-x64 }
+          - { runner: ubuntu-latest,    target: x86_64-unknown-linux-gnu,    platform: linux,  arch: x64,   pkg_suffix: linux-x64 }
+          - { runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu,   platform: linux,  arch: arm64, pkg_suffix: linux-arm64 }
+          - { runner: ubuntu-latest,    target: x86_64-unknown-linux-musl,   platform: linux,  arch: x64,   pkg_suffix: linux-x64-musl, libc: musl }
+          - { runner: windows-latest,   target: x86_64-pc-windows-msvc,      platform: win32,  arch: x64,   pkg_suffix: win32-x64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install musl toolchain
+        if: matrix.libc == 'musl'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Prepare sub-package
+        id: prep
+        shell: bash
+        env:
+          PKG_SUFFIX: ${{ matrix.pkg_suffix }}
+          PLATFORM:   ${{ matrix.platform }}
+          ARCH:       ${{ matrix.arch }}
+          LIBC:       ${{ matrix.libc }}
+          VERSION:    ${{ needs.resolve-version.outputs.version }}
+          OUT_DIR:    ${{ github.workspace }}/artifact
+        run: |
+          if [ "${{ matrix.platform }}" = "win32" ]; then
+            export BIN_PATH="target/${{ matrix.target }}/release/react-compiler-cli.exe"
+          else
+            export BIN_PATH="target/${{ matrix.target }}/release/react-compiler-cli"
+          fi
+          pkg_dir=$(node packages/npm/scripts/prepare-platform-pkg.mjs)
+          echo "pkg_dir=$pkg_dir" >> "$GITHUB_OUTPUT"
+
+      - name: Publish sub-package
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          cd "${{ steps.prep.outputs.pkg_dir }}"
+          npm publish --access public --provenance
+
+  publish-main:
+    name: Publish main package
+    needs: [resolve-version, build-binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # for npm provenance
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Publish react-compiler-cli
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          cd packages/npm
+          npm publish --access public --provenance

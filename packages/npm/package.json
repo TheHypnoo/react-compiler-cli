@@ -1,0 +1,56 @@
+{
+  "name": "react-compiler-cli",
+  "version": "0.1.0",
+  "description": "Fast Rust CLI that reports which React files and components are processed by React Compiler.",
+  "license": "(MIT OR Apache-2.0)",
+  "homepage": "https://github.com/TheHypnoo/react-compiler-cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheHypnoo/react-compiler-cli.git"
+  },
+  "keywords": [
+    "react",
+    "react-compiler",
+    "babel-plugin-react-compiler",
+    "usememo",
+    "usecallback",
+    "performance",
+    "mcp",
+    "cli",
+    "rust"
+  ],
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "rcc": "bin/cli.js",
+    "react-compiler-cli": "bin/cli.js",
+    "react-compiler-mcp": "bin/mcp.js"
+  },
+  "files": [
+    "bin/cli.js",
+    "bin/mcp.js",
+    "bin/resolve-bin.js",
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  },
+  "optionalDependencies": {
+    "react-compiler-cli-darwin-arm64": "0.1.0",
+    "react-compiler-cli-darwin-x64": "0.1.0",
+    "react-compiler-cli-linux-x64": "0.1.0",
+    "react-compiler-cli-linux-arm64": "0.1.0",
+    "react-compiler-cli-linux-x64-musl": "0.1.0",
+    "react-compiler-cli-win32-x64": "0.1.0"
+  }
+}

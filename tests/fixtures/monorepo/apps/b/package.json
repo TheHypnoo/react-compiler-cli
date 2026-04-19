@@ -1,0 +1,7 @@
+{
+  "name": "@mono/app-b",
+  "private": true,
+  "dependencies": {
+    "react": "^19.0.0"
+  }
+}
