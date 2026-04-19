@@ -31,7 +31,7 @@ pub struct ConfigResolver {
 
 impl ConfigResolver {
     pub fn new(root_cfg: CompilerConfig, mut workspaces: Vec<Workspace>) -> Self {
-        workspaces.sort_by(|a, b| b.path.as_os_str().len().cmp(&a.path.as_os_str().len()));
+        workspaces.sort_by_key(|w| std::cmp::Reverse(w.path.as_os_str().len()));
         Self {
             root_cfg,
             workspaces,
