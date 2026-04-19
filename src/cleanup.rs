@@ -41,8 +41,8 @@ pub fn scan_file(path: &Path, root: &Path, cfg: &CompilerConfig) -> Result<Vec<H
     if !compiler_on(cfg) {
         return Ok(vec![]);
     }
-    let source = std::fs::read_to_string(path)
-        .with_context(|| format!("read {}", path.display()))?;
+    let source =
+        std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
     let source_type =
         SourceType::from_path(path).unwrap_or_else(|_| SourceType::default().with_jsx(true));
     let alloc = Allocator::default();
@@ -154,7 +154,9 @@ fn visit_declarator(
     if !is_component_or_hook_name(&name) {
         return;
     }
-    let Some(init) = &d.init else { return; };
+    let Some(init) = &d.init else {
+        return;
+    };
     match init {
         Expression::ArrowFunctionExpression(arrow) => {
             if file_opted_out(&arrow.body.directives) {
@@ -172,7 +174,9 @@ fn visit_declarator(
         }
         Expression::CallExpression(call) => {
             for arg in &call.arguments {
-                let Some(inner) = argument_as_expression(arg) else { continue };
+                let Some(inner) = argument_as_expression(arg) else {
+                    continue;
+                };
                 match inner {
                     Expression::ArrowFunctionExpression(arrow) => {
                         if file_opted_out(&arrow.body.directives) {
@@ -367,9 +371,7 @@ fn slice_span(source: &str, span: Span) -> Option<String> {
     slice(source, span.start, span.end).map(|s| s.to_string())
 }
 
-fn argument_as_expression<'a, 'b>(
-    arg: &'b Argument<'a>,
-) -> Option<&'b Expression<'a>> {
+fn argument_as_expression<'a, 'b>(arg: &'b Argument<'a>) -> Option<&'b Expression<'a>> {
     match arg {
         Argument::SpreadElement(_) => None,
         other => Some(unsafe { &*(other as *const _ as *const Expression<'a>) }),
@@ -388,8 +390,8 @@ pub fn apply(hunks: &[Hunk]) -> Result<(usize, usize)> {
     for (path, mut hunks) in by_file {
         // Descending by start so splicing doesn't shift remaining offsets.
         hunks.sort_by_key(|h| std::cmp::Reverse(h.start));
-        let mut source = std::fs::read_to_string(&path)
-            .with_context(|| format!("read {}", path.display()))?;
+        let mut source =
+            std::fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
         let mut changed = false;
         for h in &hunks {
             let (start, end) = (h.start as usize, h.end as usize);
@@ -400,8 +402,7 @@ pub fn apply(hunks: &[Hunk]) -> Result<(usize, usize)> {
             }
         }
         if changed {
-            std::fs::write(&path, source)
-                .with_context(|| format!("write {}", path.display()))?;
+            std::fs::write(&path, source).with_context(|| format!("write {}", path.display()))?;
             files += 1;
         }
     }
@@ -464,17 +465,16 @@ impl LineIndex {
                 starts.push((i + 1) as u32);
             }
         }
-        Self { line_starts: starts }
+        Self {
+            line_starts: starts,
+        }
     }
     fn offset_to_line_col(&self, offset: u32) -> (u32, u32) {
         let idx = match self.line_starts.binary_search(&offset) {
             Ok(i) => i,
             Err(i) => i - 1,
         };
-        (
-            (idx + 1) as u32,
-            offset - self.line_starts[idx] + 1,
-        )
+        ((idx + 1) as u32, offset - self.line_starts[idx] + 1)
     }
 }
 
@@ -493,11 +493,8 @@ mod tests {
 
     fn scan_with(source: &str, cfg: &CompilerConfig, name: &str) -> Vec<Hunk> {
         use std::io::Write;
-        let tmp = std::env::temp_dir().join(format!(
-            "cleanup-test-{}-{}.tsx",
-            std::process::id(),
-            name,
-        ));
+        let tmp =
+            std::env::temp_dir().join(format!("cleanup-test-{}-{}.tsx", std::process::id(), name,));
         {
             let mut f = std::fs::File::create(&tmp).unwrap();
             f.write_all(source.as_bytes()).unwrap();
@@ -522,7 +519,8 @@ mod tests {
 
     #[test]
     fn unwraps_block_use_memo_with_single_return() {
-        let src = "export function Foo(){ const x = useMemo(() => { return a * 2; }, []); return <p/>; }";
+        let src =
+            "export function Foo(){ const x = useMemo(() => { return a * 2; }, []); return <p/>; }";
         let h = scan(src, "block-memo");
         assert_eq!(h.len(), 1);
         assert_eq!(h[0].replacement, "a * 2");

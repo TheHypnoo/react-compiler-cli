@@ -212,7 +212,6 @@ fn empty_status_map() -> BTreeMap<String, usize> {
     m
 }
 
-
 pub fn render_json(report: &Report) -> Result<String> {
     Ok(serde_json::to_string_pretty(report)?)
 }
@@ -293,9 +292,8 @@ fn is_actionable(c: &ComponentReport) -> bool {
     if c.status != Status::Enabled {
         return true;
     }
-    let has_manual = c.manual_memo.use_memo > 0
-        || c.manual_memo.use_callback > 0
-        || c.manual_memo.react_memo;
+    let has_manual =
+        c.manual_memo.use_memo > 0 || c.manual_memo.use_callback > 0 || c.manual_memo.react_memo;
     if has_manual {
         return true;
     }
@@ -456,9 +454,14 @@ pub fn render_ai_markdown(report: &Report, max_issues: usize) -> String {
             write!(
                 out,
                 "  {} [{}] enabled={} mode={:?} {}f {}c",
-                w.path, w.name, w.compiler.enabled, w.compiler.mode,
-                w.files_scanned, w.components_found
-            ).ok();
+                w.path,
+                w.name,
+                w.compiler.enabled,
+                w.compiler.mode,
+                w.files_scanned,
+                w.components_found
+            )
+            .ok();
             for (k, v) in &w.by_status {
                 if *v > 0 {
                     write!(out, " {}={}", k, v).ok();
@@ -468,8 +471,12 @@ pub fn render_ai_markdown(report: &Report, max_issues: usize) -> String {
         }
     }
 
-    write!(out, "stats: {}f {}c |",
-        report.summary.files_scanned, report.summary.components_found).ok();
+    write!(
+        out,
+        "stats: {}f {}c |",
+        report.summary.files_scanned, report.summary.components_found
+    )
+    .ok();
     for (k, v) in &report.summary.by_status {
         if *v > 0 {
             write!(out, " {}={}", k, v).ok();
@@ -497,7 +504,17 @@ pub fn render_ai_markdown(report: &Report, max_issues: usize) -> String {
         writeln!(out, "issues: none").ok();
         return out;
     }
-    writeln!(out, "issues: {}{}", total, if total > max_issues { " (truncated)" } else { "" }).ok();
+    writeln!(
+        out,
+        "issues: {}{}",
+        total,
+        if total > max_issues {
+            " (truncated)"
+        } else {
+            ""
+        }
+    )
+    .ok();
     for (f, c) in all.iter().take(max_issues) {
         write!(
             out,
@@ -568,7 +585,11 @@ pub fn render_markdown(report: &Report) -> String {
                 c.status.as_key(),
                 c.manual_memo.use_memo,
                 c.manual_memo.use_callback,
-                if c.manual_memo.react_memo { "yes" } else { "no" }
+                if c.manual_memo.react_memo {
+                    "yes"
+                } else {
+                    "no"
+                }
             )
             .ok();
         }

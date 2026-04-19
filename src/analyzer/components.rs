@@ -1,8 +1,8 @@
 //! Collects React components and hooks from a parsed `Program`.
 
 use oxc_ast::ast::{
-    ArrowFunctionExpression, BindingPattern, Declaration, ExportDefaultDeclarationKind,
-    Expression, Function, Program, Statement, VariableDeclarator,
+    ArrowFunctionExpression, BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression,
+    Function, Program, Statement, VariableDeclarator,
 };
 
 use super::directives::read_directive;
@@ -73,9 +73,9 @@ fn default_decl_as_expression<'a, 'b>(
         // The `Expression` variants are inherited into
         // `ExportDefaultDeclarationKind` with the same discriminants.
         _ => match decl {
-            ArrowFunctionExpression(e) => Some(unsafe {
-                &*(e as *const _ as *const Expression<'a>)
-            }),
+            ArrowFunctionExpression(e) => {
+                Some(unsafe { &*(e as *const _ as *const Expression<'a>) })
+            }
             _ => None,
         },
     }
@@ -132,7 +132,9 @@ fn component_from_expression(
                 } else {
                     ComponentKind::Arrow
                 };
-                Some(build_component_from_arrow(arrow, name_hint, kind, line_index))
+                Some(build_component_from_arrow(
+                    arrow, name_hint, kind, line_index,
+                ))
             } else {
                 None
             }
@@ -144,8 +146,7 @@ fn component_from_expression(
             let wrapper = wrapper_kind(&call.callee)?;
             for arg in &call.arguments {
                 if let Some(expr) = argument_as_expression(arg) {
-                    let mut inner =
-                        component_from_expression(expr, name_hint.clone(), line_index)?;
+                    let mut inner = component_from_expression(expr, name_hint.clone(), line_index)?;
                     inner.kind = wrapper;
                     if matches!(wrapper, ComponentKind::ReactMemo) {
                         inner.manual_memo.react_memo = true;

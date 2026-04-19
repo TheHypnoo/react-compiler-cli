@@ -15,7 +15,9 @@ impl LineIndex {
                 starts.push((i + 1) as u32);
             }
         }
-        Self { line_starts: starts }
+        Self {
+            line_starts: starts,
+        }
     }
 
     pub fn offset_to_line_col(&self, offset: u32) -> (u32, u32) {

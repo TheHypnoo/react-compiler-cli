@@ -32,7 +32,9 @@ fn scan_json(fixture: &str, extra_args: &[&str]) -> Value {
 }
 
 fn status_counts(report: &Value) -> &serde_json::Map<String, Value> {
-    report["summary"]["byStatus"].as_object().expect("byStatus object")
+    report["summary"]["byStatus"]
+        .as_object()
+        .expect("byStatus object")
 }
 
 #[test]
@@ -288,10 +290,7 @@ fn cleanup_suggests_removing_manual_memo_on_enabled_project() {
     let hunks = v.as_array().expect("array of hunks");
     // vite-enabled Counter uses useMemo + useCallback — expect 2 hunks.
     assert_eq!(hunks.len(), 2, "hunks: {v}");
-    let kinds: Vec<&str> = hunks
-        .iter()
-        .map(|h| h["kind"].as_str().unwrap())
-        .collect();
+    let kinds: Vec<&str> = hunks.iter().map(|h| h["kind"].as_str().unwrap()).collect();
     assert!(kinds.contains(&"use-memo"));
     assert!(kinds.contains(&"use-callback"));
     for h in hunks {

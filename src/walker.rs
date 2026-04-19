@@ -18,9 +18,17 @@ const DEFAULT_EXCLUDES: &[&str] = &[
 
 const DEFAULT_INCLUDES: &[&str] = &["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.mjs"];
 
-pub fn collect_files(root: &Path, includes: &[String], excludes: &[String]) -> Result<Vec<PathBuf>> {
+pub fn collect_files(
+    root: &Path,
+    includes: &[String],
+    excludes: &[String],
+) -> Result<Vec<PathBuf>> {
     let include_set = build_glob_set(
-        if includes.is_empty() { DEFAULT_INCLUDES } else { &[] },
+        if includes.is_empty() {
+            DEFAULT_INCLUDES
+        } else {
+            &[]
+        },
         includes,
         "include",
     )?;

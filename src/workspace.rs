@@ -31,10 +31,11 @@ pub struct ConfigResolver {
 
 impl ConfigResolver {
     pub fn new(root_cfg: CompilerConfig, mut workspaces: Vec<Workspace>) -> Self {
-        workspaces.sort_by(|a, b| {
-            b.path.as_os_str().len().cmp(&a.path.as_os_str().len())
-        });
-        Self { root_cfg, workspaces }
+        workspaces.sort_by(|a, b| b.path.as_os_str().len().cmp(&a.path.as_os_str().len()));
+        Self {
+            root_cfg,
+            workspaces,
+        }
     }
 
     pub fn workspaces(&self) -> &[Workspace] {
@@ -162,9 +163,7 @@ fn parse_nx_workspace_projects(text: &str) -> Vec<String> {
             if let Some(s) = val.as_str() {
                 Some(s.to_string())
             } else {
-                val.get("root")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_string)
+                val.get("root").and_then(|v| v.as_str()).map(str::to_string)
             }
         })
         .collect()
@@ -210,7 +209,10 @@ fn parse_pnpm_workspace(text: &str) -> Vec<String> {
         }
         if in_packages {
             if let Some(rest) = stripped.strip_prefix('-') {
-                let v = rest.trim().trim_matches(|c| c == '"' || c == '\'').to_string();
+                let v = rest
+                    .trim()
+                    .trim_matches(|c| c == '"' || c == '\'')
+                    .to_string();
                 if !v.is_empty() {
                     out.push(v);
                 }
@@ -241,7 +243,9 @@ fn expand_globs(root: &Path, globs: &[String]) -> Vec<PathBuf> {
     let Ok(set) = builder.build() else {
         return vec![];
     };
-    let negs = negations.build().unwrap_or_else(|_| globset::GlobSet::empty());
+    let negs = negations
+        .build()
+        .unwrap_or_else(|_| globset::GlobSet::empty());
 
     let mut out = Vec::new();
     let walker = ignore::WalkBuilder::new(root)

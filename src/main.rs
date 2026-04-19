@@ -95,7 +95,11 @@ fn scan(args: cli::ScanArgs) -> Result<ExitCode> {
     let root_cfg = config::detect(&root, args.config.as_deref())?;
     let workspaces = workspace::discover(&root).unwrap_or_default();
     if args.verbose && !workspaces.is_empty() {
-        eprintln!("Discovered {} workspaces under {}", workspaces.len(), root.display());
+        eprintln!(
+            "Discovered {} workspaces under {}",
+            workspaces.len(),
+            root.display()
+        );
     }
     let resolver = workspace::ConfigResolver::new(root_cfg.clone(), workspaces);
 
@@ -291,7 +295,11 @@ fn doctor() -> Result<ExitCode> {
     check(
         "package.json found",
         pkg.is_file(),
-        if pkg.is_file() { "" } else { "(not a React project root?)" },
+        if pkg.is_file() {
+            ""
+        } else {
+            "(not a React project root?)"
+        },
     );
 
     let plugin = cwd.join("node_modules/babel-plugin-react-compiler");

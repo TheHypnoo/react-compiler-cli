@@ -107,9 +107,9 @@ fn expression_contains_hook_call(expr: &Expression) -> bool {
             if call_is_hook(&call.callee) {
                 return true;
             }
-            call.arguments.iter().any(|arg| {
-                argument_as_expression(arg).is_some_and(expression_contains_hook_call)
-            })
+            call.arguments
+                .iter()
+                .any(|arg| argument_as_expression(arg).is_some_and(expression_contains_hook_call))
         }
         Expression::ConditionalExpression(c) => {
             expression_contains_hook_call(&c.test)

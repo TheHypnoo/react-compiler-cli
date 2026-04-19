@@ -26,13 +26,9 @@ use components::collect_program_components;
 use directives::{classify_directive, read_directive, DirectiveKind};
 use location::LineIndex;
 
-pub fn analyze_file(
-    path: &Path,
-    root: &Path,
-    cfg: &CompilerConfig,
-) -> Result<Option<FileReport>> {
-    let source_text = std::fs::read_to_string(path)
-        .with_context(|| format!("reading {}", path.display()))?;
+pub fn analyze_file(path: &Path, root: &Path, cfg: &CompilerConfig) -> Result<Option<FileReport>> {
+    let source_text =
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let source_type =
         SourceType::from_path(path).unwrap_or_else(|_| SourceType::default().with_jsx(true));
 
@@ -88,7 +84,10 @@ fn classify(cfg: &CompilerConfig, file_directive: Option<&str>, c: &ComponentRep
     }
     match cfg.mode {
         Mode::Annotation | Mode::Syntax => {
-            if matches!(comp_kind, Some(DirectiveKind::OptIn | DirectiveKind::GatedOptIn)) {
+            if matches!(
+                comp_kind,
+                Some(DirectiveKind::OptIn | DirectiveKind::GatedOptIn)
+            ) {
                 Status::OptedInComponent
             } else {
                 Status::DisabledProject
@@ -129,10 +128,20 @@ mod tests {
     use crate::report::ComponentKind;
 
     fn cfg_enabled(mode: Mode) -> CompilerConfig {
-        CompilerConfig { enabled: true, mode, source: None, sources: vec![] }
+        CompilerConfig {
+            enabled: true,
+            mode,
+            source: None,
+            sources: vec![],
+        }
     }
     fn cfg_disabled() -> CompilerConfig {
-        CompilerConfig { enabled: false, mode: Mode::Disabled, source: None, sources: vec![] }
+        CompilerConfig {
+            enabled: false,
+            mode: Mode::Disabled,
+            source: None,
+            sources: vec![],
+        }
     }
     fn names(components: &[ComponentReport]) -> Vec<&str> {
         components.iter().map(|c| c.name.as_str()).collect()
@@ -312,7 +321,8 @@ mod tests {
 
     #[test]
     fn detects_hook_that_calls_other_hook() {
-        let src = "export function useFetch(url: string){ const [d, set] = useState(null); return d; }";
+        let src =
+            "export function useFetch(url: string){ const [d, set] = useState(null); return d; }";
         let (_dir, comps) = analyze_source(src, true, &cfg_enabled(Mode::Infer));
         assert_eq!(comps.len(), 1);
         assert_eq!(comps[0].name, "useFetch");

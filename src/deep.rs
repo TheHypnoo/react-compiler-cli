@@ -44,10 +44,7 @@ pub fn enrich(root: &Path, files: &mut [FileReport], verbose: bool) -> Result<()
 
     // Write bridge script to a temp file and pass list of absolute paths.
     let tmp_dir = std::env::temp_dir();
-    let script_path = tmp_dir.join(format!(
-        "rcc-bridge-{}.js",
-        std::process::id()
-    ));
+    let script_path = tmp_dir.join(format!("rcc-bridge-{}.js", std::process::id()));
     std::fs::write(&script_path, BRIDGE_JS)?;
 
     let paths: Vec<&str> = files
@@ -96,9 +93,10 @@ pub fn enrich(root: &Path, files: &mut [FileReport], verbose: bool) -> Result<()
             continue;
         };
         for c in file.components.iter_mut() {
-            if let Some(r) = results.iter().find(|r| {
-                r.name == c.name && (r.line as i64 - c.loc.start.line as i64).abs() <= 1
-            }) {
+            if let Some(r) = results
+                .iter()
+                .find(|r| r.name == c.name && (r.line as i64 - c.loc.start.line as i64).abs() <= 1)
+            {
                 c.deep = Some(DeepResult {
                     compiled: r.compiled,
                     reason: r.reason.clone(),
