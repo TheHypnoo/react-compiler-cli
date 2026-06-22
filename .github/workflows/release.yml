@@ -21,7 +21,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - id: v
         shell: bash
         run: |
@@ -61,7 +61,7 @@ jobs:
           - { runner: windows-latest,   target: x86_64-pc-windows-msvc,      platform: win32,  arch: x64,   pkg_suffix: win32-x64 }
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install musl toolchain
         if: matrix.libc == 'musl'
@@ -117,7 +117,7 @@ jobs:
     permissions:
       id-token: write  # for npm provenance
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 20
