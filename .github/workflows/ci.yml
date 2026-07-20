@@ -30,14 +30,14 @@ jobs:
           - action: test
             cmd: cargo test --all-features
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: ${{ matrix.components }}
       - uses: Swatinem/rust-cache@v2
       - name: Install Node (for --deep integration tests)
         if: matrix.action == 'test'
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 20
       - run: ${{ matrix.cmd }}
@@ -46,7 +46,7 @@ jobs:
     name: cargo audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo install --locked cargo-audit
@@ -56,8 +56,8 @@ jobs:
     name: node checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Syntax-check all JS
@@ -80,8 +80,8 @@ jobs:
     name: versions in sync
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Check Cargo.toml / package.json / optionalDependencies agree
